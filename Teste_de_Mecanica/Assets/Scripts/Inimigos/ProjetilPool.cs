@@ -135,7 +135,7 @@ public class ProjetilPool : MonoBehaviour
 
     public void Devolver(Projetil projetil)
     {
-        if (projetil == null)
+        if (projetil == null || !projetil.gameObject.activeSelf)
             return;
 
         projetil.gameObject.SetActive(false);

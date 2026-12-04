@@ -293,7 +293,7 @@ public class BossBruxa : MonoBehaviour, IBoss
     public void ResetarBoss()
     {
         StopAllCoroutines();
-        projetisAtivos.Clear();
+        LimparProjeteisAtivos();
 
         vidaAtual = vidaMaxima;
         faseAtual = BossState.Facil;
@@ -317,7 +317,8 @@ public class BossBruxa : MonoBehaviour, IBoss
         }
 
         Debug.Log("BossBruxa: resetada para o estado inicial.");
-    }
+    } 
+
 
     // =========================================================
     // ENCONTRAR PLAYER
@@ -705,6 +706,9 @@ public class BossBruxa : MonoBehaviour, IBoss
         if (estadoAtual == EstadoAtual.Derrotado)
             return;
 
+        StopAllCoroutines();
+        LimparProjeteisAtivos();
+
         estadoAtual = EstadoAtual.Derrotado;
 
         rb.linearVelocity = Vector2.zero;
@@ -714,13 +718,14 @@ public class BossBruxa : MonoBehaviour, IBoss
         {
             anim.SetBool("IsMoving", false);
             anim.SetBool("IsVulnerable", false);
+            anim.SetBool("IsInvocando", false);
             anim.SetBool("IsDead", true);
             anim.Play("Death", 0, 0f);
         }
 
         Debug.Log("BossBruxa: derrotada!");
         StartCoroutine(SequenciaMorte());
-    }
+    } 
 
     private IEnumerator SequenciaMorte()
     {
@@ -830,6 +835,25 @@ public class BossBruxa : MonoBehaviour, IBoss
 
         IniciarPreparacao();
     }
+
+    // =========================================================
+    // LIMPAR PROJÉTEIS ATIVOS
+    // =========================================================
+
+    private void LimparProjeteisAtivos()
+    {
+        for (int i = 0; i < projetisAtivos.Count; i++)
+        {
+            Projetil projetil = projetisAtivos[i];
+
+            if (projetil != null && projetil.gameObject.activeSelf)
+            {
+                projetil.RetornarAoPool();
+            }
+        }
+
+        projetisAtivos.Clear();
+    } 
 
     // =========================================================
     // ACESSORES / IBOSS
